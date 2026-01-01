@@ -2,6 +2,7 @@ import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import App from './App.vue';
 import router from './router';
+import mainCommon from './main-common';
 
 const app = createApp(App);
 
@@ -28,6 +29,9 @@ async function prepareApp() {
 
   return Promise.resolve();
 }
+
+mainCommon.init(app);
+
 app.use(createPinia());
 app.use(router);
 
