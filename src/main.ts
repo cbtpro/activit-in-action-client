@@ -1,23 +1,36 @@
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';
-
-const aa = [
-  1, 2, 3, 4, 5, 432, 34, 43, 4324324, 4324, 32432, 4324, 32, 4324, 32, 4324, 32, 3, 4, 5, 432, 34,
-  43, 4324324, 4324, 32432, 4324, 32, 4324, 32, 4324, 32, 3, 4, 5, 432, 34, 43, 4324324, 4324,
-  32432, 4324, 32, 4324, 32, 4324, 32, 3, 4, 5, 432, 34, 43, 4324324, 4324, 32432, 4324, 32, 4324,
-  32, 4324, 32, 3, 4, 5, 432, 34, 43, 4324324, 4324, 32432, 4324, 32, 4324, 32, 4324, 32, 3, 4, 5,
-  432, 34, 43, 4324324, 4324, 32432, 4324, 32, 4324, 32, 4324, 32, 3, 4, 5, 432, 34, 43, 4324324,
-  4324, 32432, 4324, 32, 4324, 32, 4324, 32, 3, 4, 5, 432, 34, 43, 4324324, 4324, 32432, 4324, 32,
-  4324, 32, 4324, 32, 3, 4, 5, 432, 34, 43, 4324324, 4324, 32432, 4324, 32, 4324, 32, 4324, 32, 3,
-  4, 5, 432, 34, 43, 4324324, 4324, 32432, 4324, 32, 4324, 32, 4324, 32, 3, 4, 5, 432, 34, 43,
-  4324324, 4324, 32432, 4324, 32, 4324, 32, 4324, 32,
-];
 import App from './App.vue';
 import router from './router';
 
 const app = createApp(App);
 
+async function prepareApp() {
+  const BY_PASS_URLS = [
+    'chrome-extension://',
+    '@id',
+    '@vite',
+    'node_modules',
+    '/favicon.ico',
+    'src',
+  ];
+  if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') {
+    const { worker } = await import('./mocks/browser');
+    return worker.start({
+      onUnhandledRequest(req) {
+        if (BY_PASS_URLS.some((url) => req.url.includes(url))) {
+          return;
+        }
+        console.warn('Unhandled request:', req.method, req.url);
+      },
+    });
+  }
+
+  return Promise.resolve();
+}
 app.use(createPinia());
 app.use(router);
 
-app.mount('#app');
+prepareApp().then(() => {
+  app.mount('#app');
+});

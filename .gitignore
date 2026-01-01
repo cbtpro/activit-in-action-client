@@ -39,3 +39,6 @@ test-results/
 playwright-report/
 
 .history/
+
+stats.html
+public/version.json
